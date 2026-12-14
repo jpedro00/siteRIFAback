@@ -77,6 +77,8 @@ const configSchema = z.object({
    * Exige `STRIPE_SECRET_KEY` (a chave da plataforma). O worker nao recebe o webhook Connect: nao
    * precisa de `STRIPE_CONNECT_WEBHOOK_SECRET`, nem faz cadastro de conta.
    */
+  /** Referencia do parecer juridico e da aprovacao do provedor (DECISIONS D-03). */
+  PAYMENTS_LEGAL_CLEARANCE: z.string().optional(),
   CONNECT_ENABLED: z
     .enum(['true', 'false'])
     .default('false')
@@ -127,6 +129,18 @@ export function loadWorkerConfig(env: NodeJS.ProcessEnv = process.env): WorkerCo
         message:
           'CONNECT_ENABLED=true com NODE_ENV=production exige chave LIVE da Stripe (sk_live_... ou rk_live_...): o ambiente PRODUCTION nunca consulta uma conta de teste.',
         path: ['STRIPE_SECRET_KEY'],
+      },
+    )
+    .refine(
+      (v) =>
+        !(
+          v.NODE_ENV === 'production' &&
+          (v.PSP_PROVIDER !== 'none' || v.CONNECT_ENABLED === true) &&
+          !v.PAYMENTS_LEGAL_CLEARANCE?.trim()
+        ),
+      {
+        message: 'Cobranca real exige PAYMENTS_LEGAL_CLEARANCE. Ver PAYMENTS.md.',
+        path: ['PAYMENTS_LEGAL_CLEARANCE'],
       },
     )
     .safeParse(env);

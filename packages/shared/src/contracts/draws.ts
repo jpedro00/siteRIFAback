@@ -1,3 +1,4 @@
+import { drawAuthorizationSchema } from './drawAuthorization.js';
 import { z } from 'zod';
 import { ALLOWED_GRID_SIZES } from '../constants/grid.js';
 import { NO_WINNER_POLICIES, drawSnapshotInfoSchema } from './result.js';
@@ -513,12 +514,16 @@ export const reviewQueueItemSchema = z.object({
   customization: drawCustomizationSchema,
   /** Quando o organizador enviou para revisao. */
   submittedAt: z.string(),
+  /** Autorizacao legal enviada pelo organizador; nula = nenhuma. */
+  authorization: drawAuthorizationSchema.nullable(),
 });
 export type ReviewQueueItem = z.infer<typeof reviewQueueItemSchema>;
 
 export const reviewQueueResponseSchema = z.object({
   nextCursor: z.string().nullable(),
   draws: z.array(reviewQueueItemSchema),
+  /** Este ambiente exige autorizacao verificada para aprovar? */
+  authorizationRequired: z.boolean(),
 });
 export type ReviewQueueResponse = z.infer<typeof reviewQueueResponseSchema>;
 

@@ -4,6 +4,8 @@ import type { LoginThrottle } from './lib/loginThrottle.js';
 import type { SecretBox } from './lib/secretBox.js';
 import type { ConnectRuntime, PaymentAccountsRuntime } from '@clubedarifa/payment-accounts';
 import type { BillingGateway } from '@clubedarifa/billing';
+import type { FederalLotterySource } from './modules/results/federalLottery.js';
+import type { RateLimiter } from './middleware/rateLimit.js';
 import type { PasswordResetNotifier } from './lib/passwordResetNotifier.js';
 
 /** Dependencias injetadas nas rotas. Facilita trocar o pool nos testes. */
@@ -41,6 +43,10 @@ export interface AppDeps {
    * mas NAO ha como entrega-lo, e o pedido fica registrado em log SEM o token.
    */
   readonly passwordResetNotifier?: PasswordResetNotifier;
+  /** Fonte oficial da Loteria Federal; obrigatoria com `RESULT_VERIFICATION=official`. */
+  readonly federalLottery?: FederalLotterySource;
+  /** Ausente = sem limite de frequencia. */
+  readonly rateLimiter?: RateLimiter;
 }
 
 export interface BillingDeps {

@@ -69,6 +69,23 @@ const configSchema = z.object({
   /** Origens permitidas para os tres frontends, separadas por virgula. */
   CORS_ORIGINS: z.string().default(''),
 
+  /**
+   * Exigir autorizacao legal VERIFICADA para aprovar e vender um sorteio (DECISIONS D-02).
+   * Sem valor: ligado em staging e producao.
+   */
+  REQUIRE_DRAW_AUTHORIZATION: z.enum(['true', 'false']).optional(),
+  /**
+   * `official` confere o resultado na API da Caixa (DECISIONS D-04). Sem valor: `official`
+   * em staging e producao.
+   */
+  RESULT_VERIFICATION: z.enum(['official', 'manual']).optional(),
+  /** Limite de frequencia das rotas publicas de escrita. Sem valor: ligado fora de test. */
+  RATE_LIMIT_ENABLED: z.enum(['true', 'false']).optional(),
+  /** Quantos proxies a frente da API sao confiaveis para o IP do cliente (D-05). */
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
+  /** Referencia do parecer juridico e da aprovacao do provedor (DECISIONS D-03). */
+  PAYMENTS_LEGAL_CLEARANCE: z.string().optional(),
+
   SESSION_COOKIE_NAME: z.string().default('clubedarifa_session'),
   SESSION_TTL_HOURS: z.coerce.number().int().positive().default(12),
   SESSION_COOKIE_SECURE: z
@@ -233,7 +250,12 @@ const configSchema = z.object({
     }),
 });
 
-export type AppConfig = Readonly<z.infer<typeof configSchema>> & {
+export type AppConfig = Readonly<
+  Omit<z.infer<typeof configSchema>, 'REQUIRE_DRAW_AUTHORIZATION' | 'RATE_LIMIT_ENABLED' | 'RESULT_VERIFICATION'>
+> & {
+  readonly REQUIRE_DRAW_AUTHORIZATION: boolean;
+  readonly RATE_LIMIT_ENABLED: boolean;
+  readonly RESULT_VERIFICATION: 'official' | 'manual';
   readonly corsOrigins: readonly string[];
 };
 
@@ -408,6 +430,19 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
         path: ['CORS_ORIGINS'],
       },
     )
+    .refine(
+      (value) =>
+        !(
+          value.NODE_ENV === 'production' &&
+          (value.PSP_PROVIDER !== 'none' || value.CONNECT_ENABLED === true) &&
+          !value.PAYMENTS_LEGAL_CLEARANCE?.trim()
+        ),
+      {
+        message:
+          'Cobranca real exige PAYMENTS_LEGAL_CLEARANCE (referencia do parecer juridico e da aprovacao escrita do provedor). Ver PAYMENTS.md.',
+        path: ['PAYMENTS_LEGAL_CLEARANCE'],
+      },
+    )
     .safeParse(env);
   if (!parsed.success) {
     const issues = parsed.error.issues
@@ -420,5 +455,14 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     .map((origin) => origin.trim())
     .filter((origin) => origin !== '');
 
-  return Object.freeze({ ...parsed.data, corsOrigins: Object.freeze(corsOrigins) });
+  const exposto = parsed.data.NODE_ENV === 'production' || parsed.data.NODE_ENV === 'staging';
+  const ligado = (v: 'true' | 'false' | undefined, padrao: boolean) => (v === undefined ? padrao : v === 'true');
+
+  return Object.freeze({
+    ...parsed.data,
+    corsOrigins: Object.freeze(corsOrigins),
+    REQUIRE_DRAW_AUTHORIZATION: ligado(parsed.data.REQUIRE_DRAW_AUTHORIZATION, exposto),
+    RATE_LIMIT_ENABLED: ligado(parsed.data.RATE_LIMIT_ENABLED, parsed.data.NODE_ENV !== 'test'),
+    RESULT_VERIFICATION: parsed.data.RESULT_VERIFICATION ?? (exposto ? ('official' as const) : ('manual' as const)),
+  });
 }

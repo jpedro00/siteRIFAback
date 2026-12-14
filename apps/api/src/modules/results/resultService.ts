@@ -17,6 +17,8 @@ import {
 } from '@clubedarifa/shared';
 import type { AppDeps } from '../../deps.js';
 import { ApiError } from '../../lib/apiError.js';
+import { log } from '../../lib/log.js';
+import { checkFederalResult, FederalLotteryUnavailableError } from './federalLottery.js';
 import { recordAuditEvent } from '../audit/auditService.js';
 import { transitionDrawStatus, type ActionOrigin } from '../draws/drawService.js';
 import { enqueueOutboxEvent } from '../outbox/outboxService.js';
@@ -96,9 +98,9 @@ async function carregarSorteio(client: PoolClient, drawId: string): Promise<Draw
 async function carregarSnapshot(
   client: PoolClient,
   drawId: string,
-): Promise<{ sha256: string; paid: SnapshotPaid[] }> {
-  const { rows } = await client.query<{ sha256: string; payload: { paidNumbers: SnapshotPaid[] } }>(
-    'SELECT sha256, payload FROM draw_snapshots WHERE draw_id = $1',
+): Promise<{ sha256: string; paid: SnapshotPaid[]; createdAt: Date }> {
+  const { rows } = await client.query<{ sha256: string; payload: { paidNumbers: SnapshotPaid[] }; created_at: string }>(
+    'SELECT sha256, payload, created_at FROM draw_snapshots WHERE draw_id = $1',
     [drawId],
   );
   const snapshot = rows[0];
@@ -107,10 +109,39 @@ async function carregarSnapshot(
       'O retrato das vendas ainda não foi gerado: ele só existe quando não há pagamento pendente.',
     );
   }
-  return { sha256: snapshot.sha256, paid: snapshot.payload.paidNumbers };
+  return { sha256: snapshot.sha256, paid: snapshot.payload.paidNumbers, createdAt: new Date(snapshot.created_at) };
 }
 
 /** Calcula o vencedor sobre o snapshot e monta tudo o que vai para a linha do resultado. */
+/** Com `RESULT_VERIFICATION=official`, o organizador nao escolhe concurso nem numero. */
+async function conferirNaFonteOficial(
+  deps: AppDeps,
+  draw: DrawForResult,
+  snapshot: { createdAt: Date },
+  dados: { federalNumber: string; federalContest?: string | undefined },
+): Promise<void> {
+  if (deps.config.RESULT_VERIFICATION !== 'official') return;
+  const indisponivel = () =>
+    ApiError.conflict('Não foi possível conferir o resultado na Caixa agora. Tente de novo em alguns minutos.');
+  if (!deps.federalLottery) throw indisponivel();
+  let conferencia;
+  try {
+    conferencia = await checkFederalResult(deps.federalLottery, {
+      contest: dados.federalContest,
+      federalNumber: dados.federalNumber,
+      snapshotAt: snapshot.createdAt,
+      drawDate: draw.draw_date === null ? null : new Date(draw.draw_date),
+    });
+  } catch (error) {
+    if (error instanceof FederalLotteryUnavailableError) {
+      log.warn('resultado: fonte oficial indisponivel', { draw_id: draw.id, error: error.message });
+      throw indisponivel();
+    }
+    throw error;
+  }
+  if (!conferencia.ok) throw ApiError.badRequest(conferencia.reason);
+}
+
 function apurar(
   draw: DrawForResult,
   snapshot: { sha256: string; paid: SnapshotPaid[] },
@@ -408,6 +439,7 @@ export async function publishResult(
     }
 
     const snapshot = await carregarSnapshot(client, draw.id);
+    await conferirNaFonteOficial(deps, draw, snapshot, input.data);
     const { calculo, contemplado, proofSha256 } = apurar(draw, snapshot, input.data);
 
     const { rows } = await client.query<{ id: string }>(
@@ -498,6 +530,7 @@ export async function correctResult(
     if (!vigente) throw ApiError.conflict('Este sorteio não tem resultado vigente.');
 
     const snapshot = await carregarSnapshot(client, draw.id);
+    await conferirNaFonteOficial(deps, draw, snapshot, input.data);
     const { calculo, contemplado, proofSha256 } = apurar(draw, snapshot, input.data);
     const novaVersao = vigente.version + 1;
 

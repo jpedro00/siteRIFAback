@@ -3,6 +3,8 @@ import {
   createDrawRequestSchema,
   createOrderRequestSchema,
   createReservationRequestSchema,
+  decideDrawAuthorizationRequestSchema,
+  submitDrawAuthorizationRequestSchema,
   reviewDrawRequestSchema,
   updateDrawRequestSchema,
   updateDrawStatusRequestSchema,
@@ -27,6 +29,7 @@ import {
   updateDraw,
   updateDrawStatus,
 } from './drawService.js';
+import { decideDrawAuthorization, getDrawAuthorization, submitDrawAuthorization } from './authorizationService.js';
 
 /** M02/M03/M04 · rotas de sorteio, reserva e pedido. */
 
@@ -176,6 +179,44 @@ export function buildDrawHandlers(deps: AppDeps): Record<string, RequestHandler>
     // `authorizeRoute`. O que estes handlers fazem e usar o tenant JA validado
     // pelo middleware — nunca um identificador vindo do corpo da requisicao.
     // -----------------------------------------------------------------------
+    tenantDrawAuthorization: asyncHandler(async (req, res) => {
+      const tenant = requireTenant(req);
+      const session = requireSession(req);
+      res.status(200).json(
+        await getDrawAuthorization(deps, {
+          tenantId: tenant.tenantId,
+          userId: session.userId,
+          drawId: pathParam(req, 'id'),
+        }),
+      );
+    }),
+
+    submitDrawAuthorization: asyncHandler(async (req, res) => {
+      const tenant = requireTenant(req);
+      const session = requireSession(req);
+      res.status(200).json(
+        await submitDrawAuthorization(deps, {
+          tenantId: tenant.tenantId,
+          userId: session.userId,
+          drawId: pathParam(req, 'id'),
+          data: submitDrawAuthorizationRequestSchema.parse(req.body),
+          origin: originOf(req),
+        }),
+      );
+    }),
+
+    platformDrawAuthorizationDecide: asyncHandler(async (req, res) => {
+      const session = requireSession(req);
+      res.status(200).json(
+        await decideDrawAuthorization(deps, {
+          userId: session.userId,
+          drawId: pathParam(req, 'id'),
+          data: decideDrawAuthorizationRequestSchema.parse(req.body),
+          origin: originOf(req),
+        }),
+      );
+    }),
+
     organizerDraws: asyncHandler(async (req, res) => {
       const tenant = requireTenant(req);
       const session = requireSession(req);
