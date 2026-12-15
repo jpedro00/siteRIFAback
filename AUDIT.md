@@ -48,7 +48,7 @@ A tabela acima e os itens abaixo descrevem o projeto **como foi encontrado**.
 | I3 | Páginas criadas como rascunho; falta revisão jurídica e dados do operador |
 | I5 | Cabeçalhos na API e Content-Security-Policy nos três frontends |
 | I8 | Descrição, Open Graph, ícone e robots na vitrine; painéis com `noindex` |
-| I4 | Parcial: e-mail de pagamento e resultado implementado e desligado; faltam conta Brevo e redefinição de senha |
+| I4 | Parcial: e-mail de pagamento e resultado implementado e desligado; falta ligar a conta Brevo (a redefinição de senha da API usa a mesma) |
 | I6 | Script de backup e prova de restauração; falta agendar e o plano do provedor |
 | I7, I9, I10 | Pendentes (ver `ROADMAP.md`) |
 

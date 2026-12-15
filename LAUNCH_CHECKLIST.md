@@ -32,7 +32,7 @@ Só marcar o que foi feito **e conferido**. Venda real só com os blocos 1 e 2 c
 
 - [ ] Monitor externo em `/api/health` com alerta (inclui `degraded` do worker).
 - [ ] Coleta de erros (ex.: Sentry) e retenção de logs.
-- [ ] E-mail transacional: conta Brevo, remetente verificado, `EMAIL_PROVIDER=brevo` no worker e um envio de teste. Redefinição de senha por e-mail ainda não existe.
+- [ ] E-mail transacional: conta Brevo, remetente verificado, `EMAIL_PROVIDER=brevo` no worker e um envio de teste. A redefinição de senha da API usa as mesmas variáveis (`EMAIL_PROVIDER`, `BREVO_API_KEY`, `EMAIL_FROM_ADDRESS`) e também precisa estar ligada.
 - [ ] Primeiro Super Admin e revisor de compliance criados, com MFA.
 - [ ] Plano de incidente: como pausar um sorteio, desligar cobrança, avisar participantes.
 - [ ] Procedimento para renovar autorização de sorteio **já publicado** (hoje a conferência da renovação é só pela API; a fila do console lista apenas sorteios em revisão).

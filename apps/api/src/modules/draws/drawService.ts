@@ -309,6 +309,11 @@ export async function getPublicDraw(
     if (!row) throw ApiError.notFound('Sorteio não encontrado.');
 
     const contagem = await contarPorEstado(client, row.id);
+    const { rows: snapshots } = await client.query<{ sha256: string; paid_count: number; created_at: string }>(
+      'SELECT sha256, paid_count, created_at FROM draw_snapshots WHERE draw_id = $1',
+      [row.id],
+    );
+    const snapshot = snapshots[0];
     return {
       ...toSummary(row, contagem.paid),
       prizeDescription: row.prize_description,
@@ -322,6 +327,9 @@ export async function getPublicDraw(
       resultSource: row.result_source,
       noWinnerPolicy: row.no_winner_policy,
       takenCount: contagem.taken,
+      snapshot: snapshot
+        ? { sha256: snapshot.sha256, paidCount: snapshot.paid_count, createdAt: new Date(snapshot.created_at).toISOString() }
+        : null,
     };
   });
 }

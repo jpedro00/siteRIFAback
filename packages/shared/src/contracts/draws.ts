@@ -163,6 +163,11 @@ export const publicDrawDetailSchema = publicDrawSummarySchema.extend({
   noWinnerPolicy: z.enum(NO_WINNER_POLICIES),
   /** Indisponiveis no momento: pagos, pendentes e reservas ainda no prazo. */
   takenCount: z.number().int().nonnegative(),
+  /**
+   * Retrato congelado das vendas (RN20), publico para que qualquer pessoa confira, antes do
+   * resultado, que a lista de numeros pagos nao mudou. Nulo ate as vendas fecharem.
+   */
+  snapshot: drawSnapshotInfoSchema.nullable(),
 });
 export type PublicDrawDetail = z.infer<typeof publicDrawDetailSchema>;
 

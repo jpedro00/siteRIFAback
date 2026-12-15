@@ -1,20 +1,20 @@
 {
   "_comment": "Gerado por scripts/contracts-snapshot.mjs no repositorio BACKEND, a fonte dos contratos. Nao editar a mao. O frontend carrega uma copia deste arquivo e apenas confere.",
   "package": "@clubedarifa/shared",
-  "version": "0.19.0",
+  "version": "0.20.0",
   "tracked": [
     "src/contracts",
     "src/states",
     "src/permissions",
     "src/constants"
   ],
-  "digest": "33f95833beca0d0b11666aa746fa5848751f88fa876f900f4556fa908e59144a",
+  "digest": "8e7b2c49106dba673a9c38a3cae91a454534c1887bbe2da25edf4acf5dfc8b93",
   "files": {
     "src/contracts/billing.ts": "9faa4acbef631e7c026894ebb56db0c2e0666f61cddf49f29eeafcb045d48cba",
     "src/contracts/client.ts": "50c8e3c4a9a57e95c89a0bd70ed961f76dbdf9a4c3eda49bd246a5ff4c1d4daa",
     "src/contracts/community.ts": "02bff98e77dd485975c636795a76b70b70ac738dac0a3893a8223f8718215db4",
     "src/contracts/drawAuthorization.ts": "40f60123975d9701454b371f5f688bf9f8397a3fb5bbc6537b566be91c168cfa",
-    "src/contracts/draws.ts": "a561c27aa7b1a1323b4295380d53fbad1fab54694cc35c2e6a1e9fc67eddc33a",
+    "src/contracts/draws.ts": "a7e3d7c90f0fc391bba7b6687f7b2363755e0131bc6f7068600e5b57d2626542",
     "src/contracts/errors.ts": "5a1215256f1d9c31341a66723166644fecf9f88c05804217ce02d373dc82fb2d",
     "src/contracts/events.ts": "b9e2729421321ae8bc4f0abf2cd250dcea4a5d9128a48e1013bf76a018c613ec",
     "src/contracts/index.ts": "7ae5e72ac607ff37cb5698e057b5297e6e02f04737f2b17466224869e053380b",

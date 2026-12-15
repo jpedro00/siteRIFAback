@@ -174,6 +174,7 @@ describe.skipIf(!hasTestDatabase)(`travas na API ${hasTestDatabase ? '' : skipRe
     await harness?.close();
   });
 
+  let slugDoSorteio = '';
   async function sorteio(): Promise<{ id: string; slug: string }> {
     const drawSlug = unique('r-');
     const { rows } = await harness.owner.query<{ id: string }>(
@@ -183,6 +184,7 @@ describe.skipIf(!hasTestDatabase)(`travas na API ${hasTestDatabase ? '' : skipRe
                now() + interval '7 days') RETURNING id`,
       [tenantId, drawSlug],
     );
+    slugDoSorteio = drawSlug;
     return { id: rows[0]!.id, slug: drawSlug };
   }
 
@@ -281,6 +283,12 @@ describe.skipIf(!hasTestDatabase)(`travas na API ${hasTestDatabase ? '' : skipRe
     expect(fecha.status, JSON.stringify(fecha.body)).toBe(200);
     await worker.query('SELECT app.worker_create_draw_snapshot($1)', [id]);
     await worker.query("SELECT app.worker_transition_draw($1, 'APURAÇÃO', NULL)", [id]);
+
+    // O retrato das vendas e publico antes do resultado, para conferencia.
+    const vitrine = await request(harness.app).get(`/api/public/draws/${slugDoSorteio}`).set('x-tenant-slug', slug);
+    expect(vitrine.status, JSON.stringify(vitrine.body)).toBe(200);
+    expect(vitrine.body.snapshot).toMatchObject({ paidCount: 0 });
+    expect(vitrine.body.snapshot.sha256).toMatch(/^[0-9a-f]{64}$/);
 
     const publicar = (federalContest: string, federalNumber: string) =>
       painel('post', `/api/tenant/draws/${id}/result`).send({
