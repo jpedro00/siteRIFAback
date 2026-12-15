@@ -62,6 +62,8 @@ export interface Harness {
 let migrated = false;
 
 export interface HarnessOptions {
+  /** Padrao `on`. `off` exercita a exigencia de autenticador desligada. */
+  readonly mfaEnforcement?: 'on' | 'off';
   readonly requireDrawAuthorization?: boolean;
   readonly federalLottery?: FederalLotterySource;
   readonly rateLimiter?: RateLimiter;
@@ -147,6 +149,7 @@ export async function createHarness(options: HarnessOptions = {}): Promise<Harne
     SESSION_COOKIE_SECURE:
       options.nodeEnv === 'production' || options.nodeEnv === 'staging' ? 'true' : 'false',
     PASSWORD_RESET_COOLDOWN_SECONDS: '0',
+    MFA_ENFORCEMENT: options.mfaEnforcement ?? 'on',
     // Exigencias de lancamento (ligadas por padrao em staging/producao): cada teste delas as liga.
     REQUIRE_DRAW_AUTHORIZATION: options.requireDrawAuthorization ? 'true' : 'false',
     RESULT_VERIFICATION: options.federalLottery ? 'official' : 'manual',

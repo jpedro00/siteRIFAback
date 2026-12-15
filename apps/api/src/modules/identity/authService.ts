@@ -248,7 +248,10 @@ export async function login(deps: AppDeps, input: LoginInput): Promise<LoginOutc
    *   - sem fator e sem obrigacao  -> 'authenticated', nada pendente.
    */
   let status: LoginOutcome['status'];
-  if (profile.mfaEnrolled) {
+  if (deps.config.MFA_ENFORCEMENT === 'off') {
+    // Exigencia desligada por configuracao: nao ha segundo fator a cumprir.
+    status = 'authenticated';
+  } else if (profile.mfaEnrolled) {
     status = 'mfa_required';
   } else if (mfaRequired) {
     status = 'mfa_enrollment_required';
@@ -279,6 +282,7 @@ export async function login(deps: AppDeps, input: LoginInput): Promise<LoginOutc
         status,
         mfaRequired,
         mfaEnrolled: profile.mfaEnrolled,
+        mfaEnforcement: deps.config.MFA_ENFORCEMENT,
       },
     });
   });
@@ -343,11 +347,14 @@ export async function authenticateSession(
     userId: row.user_id,
     email: row.email,
     displayName: row.display_name,
-    mfaSatisfied: row.mfa_satisfied_at !== null,
-    mfaRequired: requiresMfa({
-      tenantRoles: profile.tenantRoles,
-      platformRoles: profile.platformRoles,
-    }),
+    // Com a exigencia desligada, as duas travas (perfil e rota privilegiada) passam.
+    mfaSatisfied: deps.config.MFA_ENFORCEMENT === 'off' || row.mfa_satisfied_at !== null,
+    mfaRequired:
+      deps.config.MFA_ENFORCEMENT === 'on' &&
+      requiresMfa({
+        tenantRoles: profile.tenantRoles,
+        platformRoles: profile.platformRoles,
+      }),
     mfaEnrolled: profile.mfaEnrolled,
     platformRoles: profile.platformRoles,
     platformPermissions,
