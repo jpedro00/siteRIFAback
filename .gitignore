@@ -15,3 +15,6 @@ coverage/
 .local/
 .npm-cache/
 .vitest-report.json
+
+# backups de banco: dados reais, nunca no git
+backups/
