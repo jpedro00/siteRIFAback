@@ -46,7 +46,7 @@ A tabela acima e os itens abaixo descrevem o projeto **como foi encontrado**.
 | C4, I2 | Mitigado com limite por IP (D-05); não impede ataque distribuído |
 | I1 | Configurável (`TRUST_PROXY_HOPS`); falta medir em homologação |
 | I3 | Páginas criadas como rascunho; falta revisão jurídica e dados do operador |
-| I5 | Cabeçalhos na API; Content-Security-Policy dos frontends continua pendente |
+| I5 | Cabeçalhos na API e Content-Security-Policy nos três frontends |
 | I8 | Descrição, Open Graph, ícone e robots na vitrine; painéis com `noindex` |
 | I4, I6, I7, I9, I10 | Pendentes (ver `ROADMAP.md`) |
 
