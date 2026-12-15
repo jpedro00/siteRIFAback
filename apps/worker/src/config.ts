@@ -61,6 +61,15 @@ const configSchema = z.object({
     .transform((v) => (v?.trim() ? v.trim() : undefined)),
 
   /**
+   * E-mail transacional ao comprador (Brevo). `none` = nenhum e-mail sai e os avisos ficam
+   * na fila (`buyer_emails`) ate o provedor ser ligado. O remetente precisa estar verificado.
+   */
+  EMAIL_PROVIDER: z.enum(['none', 'brevo']).default('none'),
+  BREVO_API_KEY: z.string().optional().transform((v) => (v?.trim() ? v.trim() : undefined)),
+  EMAIL_FROM_ADDRESS: z.string().optional().transform((v) => (v?.trim() ? v.trim() : undefined)),
+  EMAIL_FROM_NAME: z.string().default('Clube da Rifa'),
+
+  /**
    * Cobranca da PLATAFORMA (assinaturas, Stripe). Mesmas variaveis da API e sem relacao
    * com o PSP dos sorteios. `none` = o job `processar-stripe-eventos` nao processa nada:
    * os eventos ficam gravados e sao processados quando a cobranca for ligada.
@@ -77,6 +86,8 @@ const configSchema = z.object({
    * Exige `STRIPE_SECRET_KEY` (a chave da plataforma). O worker nao recebe o webhook Connect: nao
    * precisa de `STRIPE_CONNECT_WEBHOOK_SECRET`, nem faz cadastro de conta.
    */
+  /** Referencia do parecer juridico e da aprovacao do provedor (DECISIONS D-03). */
+  PAYMENTS_LEGAL_CLEARANCE: z.string().optional(),
   CONNECT_ENABLED: z
     .enum(['true', 'false'])
     .default('false')
@@ -106,6 +117,13 @@ export function loadWorkerConfig(env: NodeJS.ProcessEnv = process.env): WorkerCo
       },
     )
     .refine(
+      (v) => v.EMAIL_PROVIDER !== 'brevo' || (v.BREVO_API_KEY !== undefined && v.EMAIL_FROM_ADDRESS !== undefined),
+      {
+        message: 'EMAIL_PROVIDER=brevo exige BREVO_API_KEY e EMAIL_FROM_ADDRESS (remetente verificado na Brevo).',
+        path: ['EMAIL_PROVIDER'],
+      },
+    )
+    .refine(
       (v) => v.BILLING_PROVIDER !== 'stripe' || (v.STRIPE_SECRET_KEY !== undefined && v.STRIPE_WEBHOOK_SECRET !== undefined),
       {
         message: 'BILLING_PROVIDER=stripe exige STRIPE_SECRET_KEY e STRIPE_WEBHOOK_SECRET.',
@@ -127,6 +145,18 @@ export function loadWorkerConfig(env: NodeJS.ProcessEnv = process.env): WorkerCo
         message:
           'CONNECT_ENABLED=true com NODE_ENV=production exige chave LIVE da Stripe (sk_live_... ou rk_live_...): o ambiente PRODUCTION nunca consulta uma conta de teste.',
         path: ['STRIPE_SECRET_KEY'],
+      },
+    )
+    .refine(
+      (v) =>
+        !(
+          v.NODE_ENV === 'production' &&
+          (v.PSP_PROVIDER !== 'none' || v.CONNECT_ENABLED === true) &&
+          !v.PAYMENTS_LEGAL_CLEARANCE?.trim()
+        ),
+      {
+        message: 'Cobranca real exige PAYMENTS_LEGAL_CLEARANCE. Ver PAYMENTS.md.',
+        path: ['PAYMENTS_LEGAL_CLEARANCE'],
       },
     )
     .safeParse(env);

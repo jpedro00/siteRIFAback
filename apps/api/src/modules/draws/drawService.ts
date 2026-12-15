@@ -1,3 +1,4 @@
+import { assertDrawAuthorized, readAuthorization } from './authorizationService.js';
 import { withContext, withPlatform, withTenant, type PoolClient } from '@clubedarifa/db';
 import {
   DEFAULT_PROGRESS_MODE,
@@ -308,6 +309,11 @@ export async function getPublicDraw(
     if (!row) throw ApiError.notFound('Sorteio não encontrado.');
 
     const contagem = await contarPorEstado(client, row.id);
+    const { rows: snapshots } = await client.query<{ sha256: string; paid_count: number; created_at: string }>(
+      'SELECT sha256, paid_count, created_at FROM draw_snapshots WHERE draw_id = $1',
+      [row.id],
+    );
+    const snapshot = snapshots[0];
     return {
       ...toSummary(row, contagem.paid),
       prizeDescription: row.prize_description,
@@ -321,6 +327,9 @@ export async function getPublicDraw(
       resultSource: row.result_source,
       noWinnerPolicy: row.no_winner_policy,
       takenCount: contagem.taken,
+      snapshot: snapshot
+        ? { sha256: snapshot.sha256, paidCount: snapshot.paid_count, createdAt: new Date(snapshot.created_at).toISOString() }
+        : null,
     };
   });
 }
@@ -424,6 +433,8 @@ export async function createReservation(
     if (draw.status !== STATUS_QUE_VENDE) {
       throw ApiError.conflict('Este sorteio não está aberto para vendas.');
     }
+    // Conferido tambem na venda: a autorizacao vence e a regra pode ter sido ligada depois.
+    await assertDrawAuthorized(deps, client, draw.id);
 
     // Faixa conferida no SERVIDOR. O cliente escolhe de uma grade desenhada por
     // ele; nada impede que envie 5000 numa grade de 100.
@@ -1273,6 +1284,8 @@ export async function reviewDraw(
     deps.pool,
     { userId: input.userId, tenantId, platformAccess: true },
     async (client) => {
+      // Aprovar e o que leva o sorteio a vender: sem autorizacao vigente, so devolver.
+      if (input.to !== 'RASCUNHO') await assertDrawAuthorized(deps, client, input.drawId);
       const novo = await transitionDrawStatus(client, {
         drawId: input.drawId,
         to: input.to,
@@ -1337,8 +1350,9 @@ export async function listReviewQueue(
         thresholds: r.thresholds,
         customization: personalizacaoResolvida(r),
         submittedAt: r.updated_at,
+        authorization: await readAuthorization(client, r.id),
       });
     }
-    return { nextCursor, draws };
+    return { nextCursor, draws, authorizationRequired: deps.config.REQUIRE_DRAW_AUTHORIZATION };
   });
 }

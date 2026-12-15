@@ -4,6 +4,8 @@ import pg from 'pg';
 import { createPool, migrate, pgConnectionConfig, type DbPool } from '@clubedarifa/db';
 import { createApp } from '../../src/app.js';
 import { loadConfig, type AppConfig } from '../../src/config.js';
+import type { FederalLotterySource } from '../../src/modules/results/federalLottery.js';
+import type { RateLimiter } from '../../src/middleware/rateLimit.js';
 import { LoginThrottle } from '../../src/lib/loginThrottle.js';
 import { SecretBox } from '../../src/lib/secretBox.js';
 import type { PspGateway } from '@clubedarifa/psp';
@@ -60,6 +62,9 @@ export interface Harness {
 let migrated = false;
 
 export interface HarnessOptions {
+  readonly requireDrawAuthorization?: boolean;
+  readonly federalLottery?: FederalLotterySource;
+  readonly rateLimiter?: RateLimiter;
   /**
    * Aceitar `x-tenant-slug`. PADRAO true na bancada, porque os testes rodam
    * sem subdominio por comunidade — mesma razao do desenvolvimento local.
@@ -142,6 +147,9 @@ export async function createHarness(options: HarnessOptions = {}): Promise<Harne
     SESSION_COOKIE_SECURE:
       options.nodeEnv === 'production' || options.nodeEnv === 'staging' ? 'true' : 'false',
     PASSWORD_RESET_COOLDOWN_SECONDS: '0',
+    // Exigencias de lancamento (ligadas por padrao em staging/producao): cada teste delas as liga.
+    REQUIRE_DRAW_AUTHORIZATION: options.requireDrawAuthorization ? 'true' : 'false',
+    RESULT_VERIFICATION: options.federalLottery ? 'official' : 'manual',
     LOGIN_MAX_ATTEMPTS: '5',
     LOGIN_LOCK_MINUTES: '15',
     LOGIN_ORIGIN_WINDOW_MINUTES: String(options.originLimits?.windowMinutes ?? 15),
@@ -183,6 +191,8 @@ export async function createHarness(options: HarnessOptions = {}): Promise<Harne
     connect: options.connect ?? null,
     billing: options.billing ?? null,
     ...(options.passwordResetNotifier ? { passwordResetNotifier: options.passwordResetNotifier } : {}),
+    ...(options.federalLottery ? { federalLottery: options.federalLottery } : {}),
+    ...(options.rateLimiter ? { rateLimiter: options.rateLimiter } : {}),
   });
 
   return {

@@ -8,6 +8,7 @@ import {
   consumeResultPublished,
   consumeSalesClosed,
 } from './consumers/drawEvents.js';
+import { consumeOrderPaidEmail, consumeResultEmails } from './consumers/buyerEmails.js';
 import { consumeRefundRequired } from './consumers/refundRequired.js';
 import { log as logRaiz } from './lib/log.js';
 
@@ -65,7 +66,13 @@ export async function handleMessage(pool: DbPool, message: QueueMessage, deps: D
       return;
 
     case 'order.paid':
-      await executar(() => consumeOrderPaid(pool, entrada));
+      await executar(async () => {
+        const efeito = await consumeOrderPaid(pool, entrada);
+        // O e-mail ao comprador e um consumidor a parte (reivindica o evento por conta propria):
+        // falhar aqui repete o evento, e o que ja foi aplicado nao se repete.
+        await consumeOrderPaidEmail(pool, entrada);
+        return efeito;
+      });
       return;
 
     case 'draw.activated':
@@ -73,7 +80,11 @@ export async function handleMessage(pool: DbPool, message: QueueMessage, deps: D
       return;
 
     case 'draw.result_published':
-      await executar(() => consumeResultPublished(pool, entrada));
+      await executar(async () => {
+        const efeito = await consumeResultPublished(pool, entrada);
+        await consumeResultEmails(pool, entrada);
+        return efeito;
+      });
       return;
 
     case 'draw.sales_closed':

@@ -85,7 +85,13 @@ describe('Stripe Connect · configuracao', () => {
   });
 
   it('em producao com chave live: ambiente PRODUCTION', () => {
-    const config = loadConfig({ ...base, ...connect, ...producao, STRIPE_SECRET_KEY: 'rk_live_fake' });
+    const config = loadConfig({
+      ...base,
+      ...connect,
+      ...producao,
+      STRIPE_SECRET_KEY: 'rk_live_fake',
+      PAYMENTS_LEGAL_CLEARANCE: 'parecer-de-teste',
+    });
     expect(createConnect(config, {} as DbPool)?.environment).toBe('PRODUCTION');
   });
 

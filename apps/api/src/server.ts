@@ -1,6 +1,8 @@
 import { createPool, loadRootEnv } from '@clubedarifa/db';
 import { createApp } from './app.js';
 import { loadConfig } from './config.js';
+import { RateLimiter } from './middleware/rateLimit.js';
+import { createCaixaFederalSource } from './modules/results/federalLottery.js';
 import { LoginThrottle } from './lib/loginThrottle.js';
 import { SecretBox } from './lib/secretBox.js';
 import { createBrevoPasswordResetNotifier } from './lib/brevoEmail.js';
@@ -39,6 +41,8 @@ async function main(): Promise<void> {
         }
       : {}),
     billing: createBillingDeps(config, pool),
+    ...(config.RESULT_VERIFICATION === 'official' ? { federalLottery: createCaixaFederalSource() } : {}),
+    ...(config.RATE_LIMIT_ENABLED ? { rateLimiter: new RateLimiter() } : {}),
     loginThrottle: new LoginThrottle({
       windowMs: config.LOGIN_ORIGIN_WINDOW_MINUTES * 60_000,
       maxFailures: config.LOGIN_ORIGIN_MAX_FAILURES,

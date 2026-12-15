@@ -3,6 +3,7 @@ import { MARKETPLACE_ALIASES, ROUTE_CONTRACTS, ROUTE_NAMES, type RouteName } fro
 import type { AppDeps } from '../deps.js';
 import { authenticate, authorizeRoute, enforceMfaGate } from '../middleware/authorize.js';
 import { pathTenantResolver, tenantResolver } from '../middleware/tenantResolver.js';
+import { rateLimit, type RateBucket } from '../middleware/rateLimit.js';
 import { buildMarketplaceHandlers } from '../modules/marketplace/marketplaceRoutes.js';
 import { buildAuthHandlers } from '../modules/identity/authRoutes.js';
 import { buildTenantHandlers } from '../modules/tenancy/tenantRoutes.js';
@@ -37,6 +38,17 @@ const MFA_GATE_EXEMPT_PREFIXES = [
   '/api/public',
   '/api/webhooks',
 ] as const;
+
+const RATE_LIMITED_ROUTES: Partial<Record<RouteName, RateBucket>> = {
+  register: 'register',
+  createMyCommunity: 'community',
+  createReservation: 'reservation',
+  marketplaceCreateReservation: 'reservation',
+  createOrder: 'order',
+  marketplaceCreateOrder: 'order',
+  publicOrderPayment: 'payment',
+  marketplacePublicOrderPayment: 'payment',
+};
 
 export function registerRoutes(app: Express, deps: AppDeps): void {
   const handlers: Partial<Record<RouteName, RequestHandler>> = {
@@ -88,6 +100,9 @@ export function registerRoutes(app: Express, deps: AppDeps): void {
 
     // 3. Trava global de RN12.
     chain.push(enforceMfaGate(MFA_GATE_EXEMPT_PREFIXES));
+
+    const bucket = RATE_LIMITED_ROUTES[name];
+    if (bucket && deps.rateLimiter) chain.push(rateLimit(deps.rateLimiter, bucket));
 
     // 4. Permissao da rota, verificada no backend.
     chain.push(authorizeRoute(contract));

@@ -18,8 +18,20 @@ export function createApp(deps: AppDeps): Express {
 
   // Necessario para `req.ip` refletir o cliente real atras do proxy do Render.
   // Sem isso a trilha de auditoria (RN11) registraria o IP do proxy.
-  app.set('trust proxy', 1);
+  app.set('trust proxy', deps.config.TRUST_PROXY_HOPS);
   app.disable('x-powered-by');
+
+  // A API so devolve JSON e midia: nada dela deve ser emoldurado, adivinhado ou vazar no Referer.
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
+    if (deps.config.NODE_ENV === 'production' || deps.config.NODE_ENV === 'staging') {
+      res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
+    next();
+  });
 
   // O webhook da Stripe assina o CORPO BRUTO: um JSON reserializado nao confere. Guardamos
   // os bytes originais so para esses caminhos (`/api/webhooks/stripe` da cobranca e

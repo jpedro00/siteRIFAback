@@ -57,7 +57,9 @@ describe('worker · Stripe Connect · configuracao', () => {
 
   it('em producao o Connect exige chave LIVE; com ela, ambiente PRODUCTION', () => {
     expect(() => loadWorkerConfig({ ...base, ...connect, NODE_ENV: 'production' })).toThrow(/CONNECT_ENABLED.*LIVE/s);
-    const config = loadWorkerConfig({ ...base, ...connect, NODE_ENV: 'production', STRIPE_SECRET_KEY: 'rk_live_fake' });
+    const live = { ...base, ...connect, NODE_ENV: 'production', STRIPE_SECRET_KEY: 'rk_live_fake' };
+    expect(() => loadWorkerConfig(live)).toThrow(/PAYMENTS_LEGAL_CLEARANCE/);
+    const config = loadWorkerConfig({ ...live, PAYMENTS_LEGAL_CLEARANCE: 'parecer-de-teste' });
     expect(createWorkerConnect(config, {} as DbPool)?.environment).toBe('PRODUCTION');
   });
 

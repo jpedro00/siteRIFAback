@@ -2,6 +2,7 @@ import type { DbPool } from '@clubedarifa/db';
 import type { Logger } from '@clubedarifa/logging';
 import type { ConnectRuntime, PaymentAccountsRuntime } from '@clubedarifa/payment-accounts';
 import type { BillingGateway } from '@clubedarifa/billing';
+import type { EmailSender } from '../email/sender.js';
 
 /**
  * Um job agendado.
@@ -31,6 +32,8 @@ export interface JobContext {
    * `paymentAccounts` acima: e o dinheiro da assinatura, nao o do participante.
    */
   readonly billing?: BillingGateway | null;
+  /** E-mail ao comprador (`EMAIL_PROVIDER`); `null`/ausente = desligado e a fila `buyer_emails` espera. */
+  readonly email?: EmailSender | null;
 }
 
 export interface JobDefinition {

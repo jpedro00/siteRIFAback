@@ -289,6 +289,18 @@ services:
       - key: PUBLIC_API_BASE_URL
         sync: false
 
+      # E-mail ao comprador (pagamento confirmado e resultado), so para quem consentiu no checkout.
+      # `none` = nada sai e os avisos esperam na fila `buyer_emails`. Ligar exige a chave da Brevo
+      # e um REMETENTE VERIFICADO na conta dela.
+      - key: EMAIL_PROVIDER
+        value: none
+      - key: BREVO_API_KEY
+        sync: false
+      - key: EMAIL_FROM_ADDRESS
+        sync: false
+      - key: EMAIL_FROM_NAME
+        value: Clube da Rifa
+
       # Assinaturas da plataforma (Stripe): o worker processa e reprocessa os eventos.
       # Mesmas variaveis da API; `none` = os eventos ficam gravados e nada e descartado.
       - key: BILLING_PROVIDER

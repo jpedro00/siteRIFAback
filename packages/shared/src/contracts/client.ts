@@ -1,3 +1,8 @@
+import type {
+  DecideDrawAuthorizationRequest,
+  DrawAuthorizationResponse,
+  SubmitDrawAuthorizationRequest,
+} from './drawAuthorization.js';
 import {
   MARKETPLACE_ALIASES,
   ROUTE_CONTRACTS,
@@ -151,6 +156,9 @@ export interface RouteResponses {
   platformHealth: PlatformHealthResponse;
   platformReconciliation: PlatformReconciliationResponse;
   platformReviewDecide: OrganizerDraw;
+  tenantDrawAuthorization: DrawAuthorizationResponse;
+  submitDrawAuthorization: DrawAuthorizationResponse;
+  platformDrawAuthorizationDecide: DrawAuthorizationResponse;
   accountOrders: AccountOrdersResponse;
   publicDraws: PublicDrawListResponse;
   publicDraw: PublicDrawDetail;
@@ -223,6 +231,8 @@ export interface RouteBodies {
   recordDrawDelivery: RecordDeliveryRequest;
   updateDrawStatus: UpdateDrawStatusRequest;
   platformReviewDecide: ReviewDrawRequest;
+  submitDrawAuthorization: SubmitDrawAuthorizationRequest;
+  platformDrawAuthorizationDecide: DecideDrawAuthorizationRequest;
   tenantBillingCheckout: CreateCheckoutSessionRequest;
   platformCreatePlan: CreatePlanRequest;
   platformUpdatePlan: UpdatePlanRequest;
