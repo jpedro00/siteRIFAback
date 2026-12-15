@@ -16,6 +16,7 @@ import {
   STRIPE_EVENT_PAYLOAD_RETENTION_DAYS,
   STRIPE_EVENT_ROW_RETENTION_DAYS,
 } from '@clubedarifa/shared';
+import { EmailSendError } from '../email/sender.js';
 import type { JobContext, JobDefinition } from './types.js';
 
 /**
@@ -544,6 +545,66 @@ export const finalizarDesconexoesPagamento: JobDefinition = {
   },
 };
 
+// ---------------------------------------------------------------------------
+// enviar-emails · 1 min · avisos ao comprador (fila `buyer_emails`)
+// ---------------------------------------------------------------------------
+const MAX_TENTATIVAS_EMAIL = 5;
+
+export const enviarEmails: JobDefinition = {
+  name: 'enviar-emails',
+  cron: '* * * * *',
+  intervalSeconds: 60,
+  async run({ pool, log, email }) {
+    // Sem provedor: nada sai e nada e marcado; os avisos esperam na fila.
+    if (!email) return 0;
+    const client = await pool.connect();
+    let tratados = 0;
+    try {
+      await client.query('BEGIN');
+      // SKIP LOCKED: dois workers nunca pegam o mesmo aviso.
+      const { rows } = await client.query<{
+        id: string;
+        to_email: string;
+        to_name: string;
+        subject: string;
+        body: string;
+        attempts: number;
+      }>(
+        `SELECT id, to_email, to_name, subject, body, attempts FROM buyer_emails
+          WHERE status = 'PENDENTE' AND next_attempt_at <= now()
+          ORDER BY next_attempt_at LIMIT 50 FOR UPDATE SKIP LOCKED`,
+      );
+      for (const e of rows) {
+        try {
+          await email.send({ toEmail: e.to_email, toName: e.to_name, subject: e.subject, text: e.body });
+          await client.query(`UPDATE buyer_emails SET status = 'ENVIADO', sent_at = now(), attempts = attempts + 1, last_error = NULL WHERE id = $1`, [e.id]);
+          tratados += 1;
+        } catch (error) {
+          const retryable = !(error instanceof EmailSendError) || error.retryable;
+          const tentativas = e.attempts + 1;
+          const desiste = !retryable || tentativas >= MAX_TENTATIVAS_EMAIL;
+          const motivo = error instanceof Error ? error.message.slice(0, 300) : 'erro desconhecido';
+          log.warn('e-mail ao comprador nao enviado', { email_id: e.id, tentativa: tentativas, desiste, motivo });
+          await client.query(
+            `UPDATE buyer_emails SET attempts = $2, last_error = $3,
+                    status = CASE WHEN $4 THEN 'FALHOU' ELSE 'PENDENTE' END,
+                    next_attempt_at = now() + make_interval(mins => $5)
+              WHERE id = $1`,
+            [e.id, tentativas, motivo, desiste, 2 ** tentativas],
+          );
+        }
+      }
+      await client.query('COMMIT');
+    } catch (error) {
+      await client.query('ROLLBACK').catch(() => undefined);
+      throw error;
+    } finally {
+      client.release();
+    }
+    return tratados;
+  },
+};
+
 export const JOBS: readonly JobDefinition[] = Object.freeze([
   expirarReservas,
   ativarAgendados,
@@ -555,4 +616,5 @@ export const JOBS: readonly JobDefinition[] = Object.freeze([
   limparStripeEventos,
   renovarCredenciaisPagamento,
   finalizarDesconexoesPagamento,
+  enviarEmails,
 ]);

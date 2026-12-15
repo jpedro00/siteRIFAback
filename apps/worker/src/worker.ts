@@ -9,6 +9,7 @@ import { buildPublisher, FOUNDATION_QUEUE, startQueue, type QueueMessage } from 
 import { startRelayLoop, type RelayLoop } from './outbox/relayLoop.js';
 import { handleMessage } from './dispatch.js';
 import { registerJobs } from './jobs/schedule.js';
+import { createBrevoSender } from './email/sender.js';
 import { log } from './lib/log.js';
 
 /**
@@ -96,7 +97,16 @@ export async function startWorker(config: WorkerConfig): Promise<WorkerRuntime> 
           log,
         })
       : null;
-  await registerJobs(boss, { pool, log, paymentAccounts, billing, connect });
+  const email =
+    config.EMAIL_PROVIDER === 'brevo'
+      ? createBrevoSender({
+          apiKey: config.BREVO_API_KEY!,
+          fromAddress: config.EMAIL_FROM_ADDRESS!,
+          fromName: config.EMAIL_FROM_NAME,
+        })
+      : null;
+  if (!email) log.warn('EMAIL_PROVIDER=none: os avisos ao comprador ficam na fila ate o e-mail ser ligado');
+  await registerJobs(boss, { pool, log, paymentAccounts, billing, connect, email });
 
   const relay = startRelayLoop(pool, buildPublisher(boss), {
     batchSize: config.OUTBOX_BATCH_SIZE,

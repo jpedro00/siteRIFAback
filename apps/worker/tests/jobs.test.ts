@@ -56,7 +56,7 @@ describe.skipIf(!hasDb)(`Jobs do worker ${hasDb ? '' : skipReason}`, () => {
 
   // -------------------------------------------------------------------------
   describe('catalogo', () => {
-    it('os dez jobs (seis dos sorteios, dois da cobranca da plataforma e dois dos recebimentos), com nome, cron e intervalo coerentes', () => {
+    it('os onze jobs (seis dos sorteios, dois da cobranca da plataforma, dois dos recebimentos e o de e-mails), com nome, cron e intervalo coerentes', () => {
       expect(JOBS.map((j) => j.name)).toEqual([
         'expirar-reservas',
         'ativar-agendados',
@@ -68,6 +68,7 @@ describe.skipIf(!hasDb)(`Jobs do worker ${hasDb ? '' : skipReason}`, () => {
         'limpar-stripe-eventos',
         'renovar-credenciais-pagamento',
         'finalizar-desconexoes-pagamento',
+        'enviar-emails',
       ]);
       const porNome = Object.fromEntries(JOBS.map((j) => [j.name, j]));
       expect(porNome['expirar-reservas']).toMatchObject({ cron: '* * * * *', intervalSeconds: 60 });

@@ -22,7 +22,7 @@ Itens 1 a 4: implementados e testados localmente (ainda não publicados). Itens 
 | 7 | Privacidade, termos, suporte (I3) | código + revisão jurídica |
 | 8 | Cabeçalhos de segurança e proxy confiável (I5, I1) | código + medição em homologação |
 | 9 | Backup, restauração testada e monitoramento (I6, I7) | script e prova de restauração prontos (`docs/runbooks/backup.md`); falta agendar, plano do provedor e monitoramento — **responsável** |
-| 10 | E-mail transacional: senha, pedido, pagamento, resultado (I4) | código + **responsável** (conta Brevo) |
+| 10 | E-mail transacional: senha, pedido, pagamento, resultado (I4) | pagamento e resultado ao comprador prontos (`0034`, desligado até haver conta Brevo e remetente verificado); falta a redefinição de senha por e-mail — **responsável** (conta Brevo) |
 | 11 | SEO básico (I8) | código |
 | 12 | Verificação de identidade do criador (I9) | decisão de negócio |
 | 13 | Homologação do pagamento em sandbox | **credenciais de teste** |

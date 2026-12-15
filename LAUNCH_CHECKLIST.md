@@ -20,7 +20,7 @@ Só marcar o que foi feito **e conferido**. Venda real só com os blocos 1 e 2 c
 
 - [ ] Banco de produção separado do de staging, com backup automático.
 - [ ] Restauração de backup **testada** em um banco vazio (script pronto: `docs/runbooks/backup.md`; falta rodar contra o banco real).
-- [ ] Migrations até `0033` aplicadas com o papel dono; `npm run queue:install`.
+- [ ] Migrations até `0034` aplicadas com o papel dono; `npm run queue:install`.
 - [ ] Papéis `app_user` e `app_worker` com senhas novas (a senha do banco que passou pelo chat deve ser trocada).
 - [ ] `MFA_ENCRYPTION_KEY` e `PAYMENT_CREDENTIALS_KEY` distintas, geradas para produção e guardadas fora do provedor.
 - [ ] API e worker em plano que não hiberna.
@@ -32,7 +32,7 @@ Só marcar o que foi feito **e conferido**. Venda real só com os blocos 1 e 2 c
 
 - [ ] Monitor externo em `/api/health` com alerta (inclui `degraded` do worker).
 - [ ] Coleta de erros (ex.: Sentry) e retenção de logs.
-- [ ] E-mail transacional (redefinição de senha, pedido, pagamento, resultado).
+- [ ] E-mail transacional: conta Brevo, remetente verificado, `EMAIL_PROVIDER=brevo` no worker e um envio de teste. Redefinição de senha por e-mail ainda não existe.
 - [ ] Primeiro Super Admin e revisor de compliance criados, com MFA.
 - [ ] Plano de incidente: como pausar um sorteio, desligar cobrança, avisar participantes.
 - [ ] Procedimento para renovar autorização de sorteio **já publicado** (hoje a conferência da renovação é só pela API; a fila do console lista apenas sorteios em revisão).

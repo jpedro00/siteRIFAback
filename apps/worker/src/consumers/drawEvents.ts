@@ -34,7 +34,7 @@ export interface ConsumeResult {
 }
 
 /** Reivindica o evento e roda o efeito na MESMA transacao. */
-async function consumeOnce(
+export async function consumeOnce(
   pool: DbPool,
   eventId: string,
   consumer: string,

@@ -29,7 +29,7 @@ Commits locais na branch `lancamento/travas-e-conformidade` dos dois repositóri
 ## Retomar por aqui
 
 1. Enviar a branch dos dois repositórios e abrir os PRs (precisa de autorização).
-2. Aplicar a migration `0033` no staging **antes** de publicar a API nova. Em staging as travas
+2. Aplicar as migrations `0033` e `0034` no staging **antes** de publicar a API nova. Em staging as travas
    de autorização e de resultado oficial ligam sozinhas: sorteios ativos sem autorização
    conferida param de aceitar reserva (`REQUIRE_DRAW_AUTHORIZATION=false` desliga).
 3. Medir `TRUST_PROXY_HOPS` no staging.
