@@ -30,7 +30,7 @@ Itens 1 a 4: implementados e testados localmente (ainda não publicados). Itens 
 ## Aprimoramentos
 
 - ~~Publicar o hash do retrato antes do sorteio.~~ Feito: está no detalhe público do sorteio e na página da vitrine (contratos 0.20.0).
-- Rota `/entrar`, botões "voltar", trilha nos painéis.
+- ~~Rota `/entrar`~~ Feita (atalho para `/conta`, mantém `?next=`). Botões "voltar" e trilha: as telas de detalhe já têm "voltar" e os painéis têm menu lateral; sem pendência clara.
 - Saldo e extrato lidos do provedor no painel do criador.
 - Reduzir consultas da lista de sorteios do organizador: avaliado e não alterado (~5 consultas por sorteio na página; reescrever em lote arrisca regressão por ganho pequeno hoje). Revisar com volume real.
 - Atualizar dependências maiores, uma a uma.
