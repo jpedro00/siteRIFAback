@@ -13,17 +13,17 @@ Identificadores de `AUDIT.md`. O andamento fica em `STATUS.md`.
 | 5 | Parecer jurídico e definição da via legal | **responsável** |
 | 6 | Aprovação escrita de um provedor de pagamento | **responsável** |
 
-Itens 1 a 4: implementados e testados localmente (ainda não publicados). Itens 5 e 6: em aberto.
+Itens 1 a 4: implementados, testados e publicados (PRs 12). Itens 5 e 6: em aberto.
 
 ## Importantes
 
 | # | Item | Quem |
 |---|---|---|
 | 7 | Privacidade, termos, suporte (I3) | código + revisão jurídica |
-| 8 | Cabeçalhos de segurança e proxy confiável (I5, I1) | código + medição em homologação |
+| 8 | Cabeçalhos de segurança e proxy confiável (I5, I1) | publicado; CSP conferida nos logins de painel e admin; falta medir `TRUST_PROXY_HOPS` |
 | 9 | Backup, restauração testada e monitoramento (I6, I7) | script e prova de restauração prontos (`docs/runbooks/backup.md`); falta agendar, plano do provedor e monitoramento — **responsável** |
 | 10 | E-mail transacional: senha, pedido, pagamento, resultado (I4) | pagamento e resultado ao comprador prontos (`0034`, desligado até haver conta Brevo e remetente verificado); a redefinição de senha por e-mail já existe na API; ligar exige conta Brevo e remetente verificado — **responsável** |
-| 11 | SEO básico (I8) | código |
+| 11 | SEO básico (I8) | publicado (meta, robots, sitemap) |
 | 12 | Verificação de identidade do criador (I9) | decisão de negócio |
 | 13 | Homologação do pagamento em sandbox | **credenciais de teste** |
 
