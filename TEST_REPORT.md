@@ -1,4 +1,4 @@
-# Relatório de testes — 2026-12-14
+# Relatório de testes — 2026-12-15
 
 Ambiente: Windows 11, Node local, PostgreSQL 17 descartável. Nenhum provedor real foi usado.
 
@@ -7,7 +7,7 @@ Ambiente: Windows 11, Node local, PostgreSQL 17 descartável. Nenhum provedor re
 | Repositório | Verificação | Antes das mudanças | Depois |
 |---|---|---|---|
 | Backend | contratos, lint, typecheck | ok | ok |
-| Backend | testes (`vitest run`) | 1358 / 1358 | **1369 / 1369** |
+| Backend | testes (`vitest run`) | 1358 / 1358 | **1379 / 1379** |
 | Frontend | contratos, lint, typecheck, build dos 3 apps | não executado | ok |
 | Frontend | testes | não executado | **344 / 344** |
 
@@ -48,5 +48,11 @@ Corrigidos nesta rodada: `body-parser`, `qs`, `react-router`.
 
 ## Não testado
 
-Sandbox de pagamento, carga, navegadores além do usado na bancada, leitor de tela, restauração
-de backup, ambiente publicado e a migration `0033` sobre o banco de staging.
+Sandbox de pagamento, carga, navegadores além do usado na bancada, leitor de tela e restauração
+de backup contra o banco real.
+
+## Em produção (leitura apenas)
+
+Health `ok`; cabeçalhos de segurança; CSP sem violações em vitrine, `/painel/` e `/admin/`;
+termos, privacidade, suporte, cadastro e sitemap respondem 200. Login e compra não foram
+exercitados em produção.

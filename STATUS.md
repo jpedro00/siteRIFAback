@@ -1,40 +1,41 @@
-# Status e ponto de retomada — 2026-12-14
+# Status e ponto de retomada — 2026-12-15
 
-**Não está pronto para venda real.** O que falta para isso é decisão e documentação do
-responsável (parecer, autorização, provedor) e infraestrutura de produção
+**Publicado em staging/produção, mas não pronto para venda real.** O que falta para isso é decisão
+e documentação do responsável (parecer, autorização, provedor) e infraestrutura
 (`LAUNCH_CHECKLIST.md`).
 
-## Feito nesta rodada
+## Em produção agora
 
-- Diagnóstico dos dois repositórios (`AUDIT.md`), prioridades (`ROADMAP.md`), pesquisa legal e
-  de gateways (`PAYMENTS.md`).
-- Autorização legal obrigatória: tabela nova (migration `0033`), rotas, bloqueio de aprovação e
-  reserva, envio pelo painel e conferência pelo console.
-- Resultado conferido na API oficial da Caixa.
-- Limite de frequência nas rotas públicas de escrita; cabeçalhos de segurança na API.
-- Trava de cobrança real em produção sem `PAYMENTS_LEGAL_CLEARANCE`.
-- Vitrine: privacidade, termos, suporte (rascunhos), ícone, descrição, robots.
-- Contratos compartilhados `0.19.0` nos dois repositórios.
+- API e worker no Render e frontend na Vercel, a partir da `main` (PRs 12 e 13 dos dois repositórios).
+- Migrations `0033` e `0034` aplicadas no banco (SQL em `scripts/migrations-0033-0034.sql`).
+- `/api/health`: `ok`, banco `up`, worker `ok`.
+- Cabeçalhos de segurança na API e CSP nos três frontends; sem violações nas telas de login do
+  painel e do admin e na vitrine.
+- Autorização legal por sorteio, resultado conferido na Loteria Federal, limite de frequência,
+  trava de cobrança real sem `PAYMENTS_LEGAL_CLEARANCE`, retrato das vendas público,
+  privacidade/termos/suporte (rascunhos), sitemap e robots.
 
-Resultados de testes em `TEST_REPORT.md`.
+## Desligado de propósito
 
-Commits locais na branch `lancamento/travas-e-conformidade` dos dois repositórios.
+- Pagamentos (`PSP_PROVIDER=none`, `CONNECT_ENABLED=false`).
+- E-mail (`EMAIL_PROVIDER=none`): falta conta Brevo e remetente verificado.
+- Autenticador (`MFA_ENFORCEMENT=off`, decisão D-10). A senha é a única barreira das contas
+  privilegiadas; religar antes de dinheiro real. Confirmar que a variável está no Render.
 
 ## Não verificado
 
 - Nada foi testado contra provedor de pagamento real nem sandbox (não há credenciais).
-- Nada foi enviado ao GitHub, publicado ou aplicado no banco de staging.
-- Vercel, Render e Supabase não foram acessados.
+- Compra de ponta a ponta, login nos painéis e carga em produção.
+- Se `MFA_ENFORCEMENT=off` chegou ao Render (não há acesso ao painel).
 
 ## Retomar por aqui
 
-1. Enviar a branch dos dois repositórios e abrir os PRs (precisa de autorização).
-2. Aplicar as migrations `0033` e `0034` no staging **antes** de publicar a API nova. Em staging as travas
-   de autorização e de resultado oficial ligam sozinhas: sorteios ativos sem autorização
-   conferida param de aceitar reserva (`REQUIRE_DRAW_AUTHORIZATION=false` desliga).
-3. Medir `TRUST_PROXY_HOPS` no staging.
-4. Seguir `ROADMAP.md`: backup e monitoramento, e-mail transacional, CSP dos frontends,
-   fila de renovação de autorização no console, publicação do hash do retrato.
+1. Trocar a senha do banco no Supabase e atualizá-la no Render (foi colada no chat).
+2. Conferir no Render `MFA_ENFORCEMENT`, e garantir o worker ligado o tempo todo.
+3. Conta Brevo e remetente verificado; depois `EMAIL_PROVIDER=brevo` e um envio de teste.
+4. Parecer jurídico e aprovação do provedor; só então credenciais de sandbox e homologação.
+5. Backup agendado, monitoramento e medir `TRUST_PROXY_HOPS`.
+6. Seguir `ROADMAP.md`.
 
 ## Para rodar os testes do backend
 
