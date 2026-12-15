@@ -54,3 +54,10 @@ o modo declarativo; lint, typecheck, 344 testes e build passaram com o 7.18.7.
 
 Ficam em aberto os alertas das ferramentas de desenvolvimento (`vitest`/`tinypool`, correção só
 no Vitest 5): não vão para o servidor nem para o navegador.
+
+## D-10 · Autenticador (MFA) desligado por configuracao
+
+- **Decisao (dono do produto):** desativar por enquanto a exigencia do autenticador (RN12).
+- **Como:** `MFA_ENFORCEMENT=off` na API. O login nao pede codigo e nenhuma rota privilegiada exige o fator. O padrao do codigo continua `on`. Os fatores ja cadastrados ficam guardados e voltam a valer ao religar.
+- **Risco aceito:** com isso, a senha e a unica barreira de contas de dono, financeiro e administrador da plataforma. Religar (`on`) antes de operar com dinheiro real ou de abrir a plataforma a criadores externos.
+- **Cadastro so como cliente:** ja existe (`/cadastro`); quem quer criar rifas segue por `/quero-criar-rifas`.

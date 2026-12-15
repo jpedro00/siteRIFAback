@@ -168,6 +168,13 @@ const configSchema = z.object({
 
   /** Emissor exibido no aplicativo autenticador. */
   MFA_ISSUER: z.string().default('Clube da Rifa'),
+  /**
+   * `off` desliga a EXIGENCIA do autenticador (RN12): ninguem e barrado por falta de segundo
+   * fator e o login nao pede codigo. Os fatores ja cadastrados ficam guardados e voltam a valer
+   * quando isto for `on`. Decisao temporaria do dono do produto (DECISIONS D-10); o padrao do
+   * codigo continua `on`.
+   */
+  MFA_ENFORCEMENT: z.enum(['on', 'off']).default('on'),
 
   /**
    * Provedor de pagamento (PIX). `none` = nenhum: o pedido e criado, mas nao ha

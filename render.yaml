@@ -93,6 +93,11 @@ services:
       # fatores ja cadastrados.
       - key: MFA_ENCRYPTION_KEY
         sync: false
+      # Exigencia do autenticador (RN12). `off` = ninguem e barrado por falta do segundo fator;
+      # os fatores ja cadastrados ficam guardados. Decisao temporaria (DECISIONS D-10): voltar a
+      # `on` antes de abrir a plataforma a criadores externos com dinheiro real.
+      - key: MFA_ENFORCEMENT
+        value: 'off'
 
       # Os hosts dos frontends de staging, separados por virgula, SEM curinga.
       # Hoje sao os tres projetos na Vercel (`https://<projeto>.vercel.app`);
