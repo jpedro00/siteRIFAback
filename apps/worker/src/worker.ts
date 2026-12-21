@@ -1,3 +1,4 @@
+import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
 import { createPool, loadRootEnv, type DbPool } from '@clubedarifa/db';
 import type PgBoss from 'pg-boss';
@@ -165,6 +166,20 @@ async function main(): Promise<void> {
   await loadRootEnv();
   const config = loadWorkerConfig();
   const runtime = await startWorker(config);
+
+  // Plano gratuito do Render: so ha "Web Service", que exige uma porta aberta e dorme sem
+  // trafego. Com PORT definida, expomos um /health minimo para um monitor externo manter
+  // o processo acordado. Sem PORT (worker dedicado, dev) nada muda.
+  const porta = process.env['PORT'];
+  if (porta !== undefined && porta !== '') {
+    createServer((req, res) => {
+      const ok = req.url === '/health' || req.url === '/';
+      res.writeHead(ok ? 200 : 404, { 'content-type': 'text/plain' });
+      res.end(ok ? 'ok' : 'not found');
+    }).listen(Number(porta), '0.0.0.0', () => {
+      console.log(`[worker] /health na porta ${porta}`);
+    });
+  }
 
   console.log(
     `[worker] no ar (${config.NODE_ENV}); fila "${FOUNDATION_QUEUE}"; ` +
